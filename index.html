@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KNmetalfabrication Tools v1</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-color: var(--tg-theme-bg-color, #17212b);
+      --secondary-bg: var(--tg-theme-secondary-bg-color, #232e3c);
+      --text-color: var(--tg-theme-text-color, #f5f5f5);
+      --hint-color: var(--tg-theme-hint-color, #708499);
+      --accent-color: var(--tg-theme-button-color, #5288c1);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.5;
+      padding-bottom: 24px;
+    }
+
+    /* Header Section */
+    .header {
+      background-color: var(--secondary-bg);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2b5278, #5288c1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-info {
+      min-width: 0;
+    }
+
+    .brand-info h1 {
+      font-size: 14.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+
+    .brand-info p {
+      font-size: 11px;
+      color: var(--hint-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .total-stats {
+      background: rgba(82, 136, 193, 0.16);
+      color: var(--accent-color);
+      padding: 4px 9px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .container {
+      padding: 12px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Rotating Ad Banner Box */
+    .ad-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      background-color: var(--secondary-bg);
+      border: 1px solid var(--border-color);
+    }
+
+    .ad-link {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .ad-stage {
+      position: relative;
+      width: 100%;
+      height: 92px;
+      overflow: hidden;
+      background: #1c2733;
+    }
+
+    .ad-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: translateX(12px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      pointer-events: none;
+    }
+
+    .ad-stage img.active {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .ad-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 2;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 9px;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .ad-dots {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 3px 7px;
+      border-radius: 10px;
+    }
+
+    .ad-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.25s ease;
+    }
+
+    .ad-dot.active {
+      width: 14px;
+      border-radius: 4px;
+      background: #ffffff;
+    }
+
+    .ad-caption {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: var(--text-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ad-caption span:first-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--hint-color);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+      padding-left: 4px;
+    }
+
+    .tools-list {
+      background-color: var(--secondary-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .tool-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .tool-item:last-child {
+      border-bottom: none;
+    }
+
+    .tool-item:active {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    .tool-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tool-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .tool-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-3d {
+      background: #e17055;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .tool-desc {
+      font-size: 11.5px;
+      color: var(--hint-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tool-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      margin-left: 8px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .usage-pill {
+      font-size: 11px;
+      color: var(--hint-color);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+
+    .arrow {
+      color: var(--hint-color);
+      font-size: 13px;
+    }
+
+    .viewer-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-color);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+    }
+
+    .viewer-overlay.active {
+      display: flex;
+    }
+
+    .viewer-bar {
+      background-color: var(--secondary-bg);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .viewer-btn {
+      background: rgba(82, 136, 193, 0.2);
+      color: var(--accent-color);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .viewer-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      max-width: 55%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .viewer-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--hint-color);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">KN</div>
+      <div class="brand-info">
+        <h1>KNmetalfabrication Tools</h1>
+        <p>Steel & Construction Calculators · v1</p>
+      </div>
+    </div>
+    <div class="total-stats" id="totalUsageBadge">Total: 0</div>
+  </header>
+
+  <div class="container">
+    <!-- Rotating Ad Banner (2+ Blogger Private Image Links) -->
+    <div class="ad-card" id="adCard">
+      <a id="adBannerLink" href="#" target="_blank" class="ad-link">
+        <div class="ad-stage" id="adStage">
+          <span class="ad-badge">Sponsored</span>
+        </div>
+        <div class="ad-caption">
+          <span id="adBannerText">သံဘာဂျာတံခါး၊ Roller Shutter နှင့် Steel Structure များ</span>
+          <span style="color: var(--accent-color); font-weight: 600; flex-shrink: 0;">ကြည့်ရန် ›</span>
+        </div>
+      </a>
+      <div class="ad-dots" id="adDots"></div>
+    </div>
+
+    <div class="section-title">ရရှိနိုင်သော Calculator များ</div>
+    <div class="tools-list" id="toolsContainer"></div>
+
+    <div class="footer-note">
+      KNmetalfabrication Tools v1 · Powered by KN Metal Welding & Fabrication
+    </div>
+  </div>
+
+  <div class="viewer-overlay" id="viewerOverlay">
+    <div class="viewer-bar">
+      <button class="viewer-btn" onclick="closeViewer()">‹ နောက်သို့</button>
+      <div class="viewer-title" id="viewerTitle">Tool</div>
+      <button class="viewer-btn" id="externalOpenBtn">Browser ↗</button>
+    </div>
+    <iframe id="viewerFrame" class="viewer-frame" src=""></iframe>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ၁။ Config - GA4 ID၊ Firebase URL၊ Banner ပုံ ၂ ပုံ နှင့် Tool များ
+    // =========================================================================
+    const APP_CONFIG = {
+      version: "v1",
+      // Google Analytics 4 Measurement ID (ဥပမာ- "G-ABC123XYZ0")
+      ga4MeasurementId: "",
+      // Firebase Realtime Database URL (ဥပမာ- "https://your-project-default-rtdb.firebaseio.com")
+      firebaseDbUrl: "",
+
+      adBanner: {
+        enabled: true,
+        rotateIntervalMs: 4000,
+        banners: [
+          {
+            imageUrl: "https://via.placeholder.com/600x140/232e3c/5288c1?text=Banner+1+%7C+KN+Metal+Fabrication",
+            targetUrl: "https://knmetalweldingfabrication.blogspot.com/",
+            caption: "သံဘာဂျာတံခါး၊ Roller Shutter နှင့် Steel Structure များ"
+          },
+          {
+            imageUrl: "https://via.placeholder.com/600x140/1e3a34/00b894?text=Banner+2+%7C+3D+House+%26+Stair+Design",
+            targetUrl: "https://kyawnyein8-sudo.github.io/3D-Low-Budget-Steel-House-Frame-Calculator/",
+            caption: "ကုန်ကျစရိတ်သက်သာ Steel House & 3D ဒီဇိုင်းဝန်ဆောင်မှု"
+          }
+        ]
+      },
+
+      tools: [
+        {
+          id: "6in1_calc",
+          title: "6-in-One Construction Calculator",
+          desc: "ဆောက်လုပ်ရေး တွက်ချက်မှု ၆ မျိုးစုံလင်စွာပါဝင်သည်",
+          url: "https://kyawnyein8-sudo.github.io/6-in-One-Myanmar-Construction-Calculator/",
+          icon: "🏗️",
+          color: "#0984e3",
+          is3D: false,
+          baseViews: 0
+        },
+        {
+          id: "roof_calc",
+          title: "Roof Calculator",
+          desc: "အမိုးဒိုင်း၊ မျှားတန်းနှင့် သွပ်/အမိုးပြား တွက်စက်",
+          url: "https://kyawnyein8-sudo.github.io/roof-calculator/",
+          icon: "🏠",
+          color: "#00b894",
+          is3D: false,
+          baseViews: 0
+        },
+        {
+          id: "steel_house_3d",
+          title: "3D Low Budget Steel House Frame",
+          desc: "ကုန်ကျစရိတ်သက်သာ Steel Structure အိမ်ပုံစံ 3D တွက်စက်",
+          url: "https://kyawnyein8-sudo.github.io/3D-Low-Budget-Steel-House-Frame-Calculator/",
+          icon: "🏢",
+          color: "#6c5ce7",
+          is3D: true,
+          baseViews: 0
+        },
+        {
+          id: "spiral_stair_3d",
+          title: "Spiral Staircase 3D Calculator",
+          desc: "ကြောင်လိမ်လှေကား အတိုင်းအတာနှင့် 3D ဒီဇိုင်းတွက်စက်",
+          url: "https://kyawnyein8-sudo.github.io/spiral-staircase-3d/",
+          icon: "🌀",
+          color: "#e17055",
+          is3D: true,
+          baseViews: 0
+        }
+      ]
+    };
+
+    // =========================================================================
+    // ၂။ Google Analytics 4 (GA4) Helper
+    // =========================================================================
+    let ga4Ready = false;
+    function initGA4() {
+      const mid = (APP_CONFIG.ga4MeasurementId || "").trim();
+      if (!mid) return;
+
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(mid)}`;
+      document.head.appendChild(script);
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () {
+        window.dataLayer.push(arguments);
+      };
+      window.gtag("js", new Date());
+      window.gtag("config", mid, {
+        app_name: "KNmetalfabrication Tools",
+        app_version: APP_CONFIG.version
+      });
+      ga4Ready = true;
+    }
+
+    function trackGA4(eventName, params = {}) {
+      if (!ga4Ready || typeof window.gtag !== "function") return;
+      window.gtag("event", eventName, {
+        ...params,
+        app_version: APP_CONFIG.version
+      });
+    }
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.BackButton.onClick(() => {
+        if (document.getElementById("viewerOverlay").classList.contains("active")) {
+          closeViewer();
+        } else {
+          tg.close();
+        }
+      });
+    }
+
+    // =========================================================================
+    // ၃။ Rotating Banner Logic
+    // =========================================================================
+    let currentBannerIdx = 0;
+    let bannerTimer = null;
+
+    function showBanner(index) {
+      const list = APP_CONFIG.adBanner.banners || [];
+      if (!list.length) return;
+
+      currentBannerIdx = ((index % list.length) + list.length) % list.length;
+      const item = list[currentBannerIdx];
+
+      const imgs = document.querySelectorAll("#adStage img");
+      imgs.forEach((img, i) => {
+        img.classList.toggle("active", i === currentBannerIdx);
+      });
+
+      const dots = document.querySelectorAll("#adDots .ad-dot");
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("active", i === currentBannerIdx);
+      });
+
+      document.getElementById("adBannerLink").href = item.targetUrl || "#";
+      document.getElementById("adBannerText").textContent = item.caption || "";
+    }
+
+    function startBannerRotation() {
+      stopBannerRotation();
+      const list = APP_CONFIG.adBanner.banners || [];
+      if (list.length <= 1) return;
+      const interval = APP_CONFIG.adBanner.rotateIntervalMs || 4000;
+      bannerTimer = setInterval(() => {
+        showBanner(currentBannerIdx + 1);
+      }, interval);
+    }
+
+    function stopBannerRotation() {
+      if (bannerTimer) {
+        clearInterval(bannerTimer);
+        bannerTimer = null;
+      }
+    }
+
+    function initAdBanner() {
+      const cardEl = document.getElementById("adCard");
+      const list = APP_CONFIG.adBanner.banners || [];
+
+      if (!APP_CONFIG.adBanner.enabled || list.length === 0) {
+        cardEl.style.display = "none";
+        return;
+      }
+
+      const stageEl = document.getElementById("adStage");
+      const dotsEl = document.getElementById("adDots");
+
+      stageEl.querySelectorAll("img").forEach(el => el.remove());
+      list.forEach((b, idx) => {
+        const img = document.createElement("img");
+        img.src = b.imageUrl;
+        img.alt = b.caption || `Banner ${idx + 1}`;
+        stageEl.appendChild(img);
+      });
+
+      dotsEl.innerHTML = "";
+      if (list.length > 1) {
+        list.forEach((_, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ad-dot";
+          btn.setAttribute("aria-label", `Banner ${idx + 1}`);
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            showBanner(idx);
+            startBannerRotation();
+          });
+          dotsEl.appendChild(btn);
+        });
+      } else {
+        dotsEl.style.display = "none";
+      }
+
+      document.getElementById("adBannerLink").addEventListener("click", () => {
+        const activeBanner = list[currentBannerIdx] || {};
+        trackGA4("ad_banner_click", {
+          banner_index: currentBannerIdx + 1,
+          banner_caption: activeBanner.caption || ""
+        });
+      });
+
+      showBanner(0);
+      startBannerRotation();
+    }
+
+    // =========================================================================
+    // ၄။ Usage Counter & Tools List
+    // =========================================================================
+    let cloudCounts = {};
+
+    function getLocalCounts() {
+      try {
+        return JSON.parse(localStorage.getItem("kn_tools_usage") || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    async function fetchCloudCounts() {
+      if (!APP_CONFIG.firebaseDbUrl) return;
+      try {
+        const base = APP_CONFIG.firebaseDbUrl.replace(/\/+$/, "");
+        const res = await fetch(`${base}/kn_tools_views.json`);
+        if (res.ok) {
+          const data = await res.json();
+          cloudCounts = data || {};
+          renderTools();
+        }
+      } catch (e) {
+        console.warn("Firebase fetch skipped:", e);
+      }
+    }
+
+    async function incrementUsage(toolId) {
+      const local = getLocalCounts();
+      local[toolId] = (local[toolId] || 0) + 1;
+      localStorage.setItem("kn_tools_usage", JSON.stringify(local));
+
+      if (APP_CONFIG.firebaseDbUrl) {
+        const base = APP_CONFIG.firebaseDbUrl.replace(/\/+$/, "");
+        const current = Number(cloudCounts[toolId] || 0) + 1;
+        cloudCounts[toolId] = current;
+        renderTools();
+        try {
+          await fetch(`${base}/kn_tools_views/${toolId}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(current)
+          });
+        } catch (e) {
+          console.warn("Firebase update failed:", e);
+        }
+      } else {
+        renderTools();
+      }
+    }
+
+    function renderTools() {
+      const container = document.getElementById("toolsContainer");
+      const localCounts = getLocalCounts();
+      let totalViews = 0;
+
+      container.innerHTML = APP_CONFIG.tools.map(tool => {
+        const rawCount = APP_CONFIG.firebaseDbUrl
+          ? Number(cloudCounts[tool.id] || 0)
+          : Number(localCounts[tool.id] || 0);
+        const count = (tool.baseViews || 0) + rawCount;
+        totalViews += count;
+
+        return `
+          <div class="tool-item" onclick="openTool('${tool.id}')">
+            <div class="tool-icon" style="background: ${tool.color}22; color: ${tool.color};">
+              ${tool.icon}
+            </div>
+            <div class="tool-details">
+              <div class="tool-title-row">
+                <span class="tool-title">${tool.title}</span>
+                ${tool.is3D ? '<span class="badge-3d">3D</span>' : ''}
+              </div>
+              <div class="tool-desc">${tool.desc}</div>
+            </div>
+            <div class="tool-meta">
+              <span class="usage-pill">👁 ${count}</span>
+              <span class="arrow">›</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("totalUsageBadge").textContent = `Total: ${totalViews}`;
+    }
+
+    let currentTool = null;
+    function openTool(toolId) {
+      const tool = APP_CONFIG.tools.find(t => t.id === toolId);
+      if (!tool) return;
+
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred("light");
+      }
+
+      stopBannerRotation();
+      incrementUsage(toolId);
+      currentTool = tool;
+
+      trackGA4("open_tool", {
+        tool_id: tool.id,
+        tool_name: tool.title,
+        is_3d: tool.is3D ? "true" : "false"
+      });
+
+      document.getElementById("viewerTitle").textContent = tool.title;
+      document.getElementById("viewerFrame").src = tool.url;
+      document.getElementById("viewerOverlay").classList.add("active");
+
+      if (tg) tg.BackButton.show();
+    }
+
+    function closeViewer() {
+      document.getElementById("viewerOverlay").classList.remove("active");
+      document.getElementById("viewerFrame").src = "";
+      if (tg) tg.BackButton.hide();
+      startBannerRotation();
+    }
+
+    document.getElementById("externalOpenBtn").addEventListener("click", () => {
+      if (!currentTool?.url) return;
+      trackGA4("open_external_tool", {
+        tool_id: currentTool.id,
+        tool_name: currentTool.title
+      });
+      if (tg) {
+        tg.openLink(currentTool.url);
+      } else {
+        window.open(currentTool.url, "_blank");
+      }
+    });
+
+    initGA4();
+    initAdBanner();
+    renderTools();
+    fetchCloudCounts();
+  </script>
+</body>
+</html>
